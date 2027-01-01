@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What's in the Night Sky tonight</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7fb;--fg:#161a2b;--card:#fff;--mut:#5b6280;--bd:#dde1ee;--ac:#3b4fd8;--sky:#0d1230;--skyl:#aab3e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e1a;--fg:#e8eaf6;--card:#141830;--mut:#9aa1c4;--bd:#262c52;--ac:#8fa0ff;--sky:#060818}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+p.s{color:var(--mut);margin:0 0 16px;font-size:.9rem}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+label{font-size:.78rem;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+input,select,button{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+button{background:var(--ac);color:#fff;border:0;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+#info,#cat{margin:12px 0;line-height:1.6;color:var(--mut);font-size:.9rem}
+.map{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:14px 0;text-align:center}
+canvas{max-width:100%;border-radius:50%}
+.lg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:.78rem;color:var(--mut);margin-top:6px}
+.lg .salto {flex-basis: 100%;height: 0;}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.list{display:grid;gap:8px}
+.o{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--bd);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center}
+.id{font-weight:700;color:var(--ac);overflow-wrap:anywhere}
+.n{font-weight:600}.d{color:var(--mut);font-size:.82rem}
+.t{font-size:.7rem;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);margin-left:6px;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.r{text-align:right;font-size:.85rem;font-weight:700}
+.o{cursor:pointer}.o:hover{background:var(--bg)}
+.dh{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--ac);border-radius:12px;padding:14px;margin-bottom:12px}
+.dh h2{margin:0 0 4px;font-size:1.3rem}.dh .sub{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:.95rem;color:var(--ac)}
+.kv{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:6px 14px;margin:0;font-size:.92rem}
+.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:520px){.kv{grid-template-columns:1fr;gap:0}.kv dt{margin-top:8px;font-size:.8rem}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+input,select,button{width:100%;min-width:0;min-height:44px;font-size:16px;touch-action:manipulation}
+.gmsg{grid-column:1/-1;font-size:.85rem;line-height:1.4;color:var(--mut)}
+.grp+.grp{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+.grp>h4{margin:0 0 8px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tl{position:sticky;top:6px;z-index:5;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 8px;margin:0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tl input[type=range]{flex:1;min-height:36px;padding:0;margin:0;accent-color:var(--ac)}
+.tl .step{width:44px;flex:none;padding:0;font-size:1.3rem;line-height:1}
+#tm{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;font-size:1.05rem}
+.back{position:sticky;top:6px;z-index:6;width:auto;margin-bottom:14px;padding:10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.row .full{grid-column:1/-1}
+@media(max-width:719px){.row .mf{grid-column:1/-1}}
+@media(min-width:720px){.row{grid-template-columns:repeat(4,minmax(0,1fr))}.row .sp2{grid-column:span 2}}
+@media(max-width:520px){
+ main{padding:12px 10px 32px}h1{font-size:1.2rem}
+ .map{padding:8px}.lg{gap:8px;font-size:.72rem}
+ .o{grid-template-columns:84px minmax(0,1fr);gap:6px 10px;padding:10px}
+ .o .id{white-space:nowrap}
+ .o .r{grid-column:1/-1;display:flex;justify-content:space-between;text-align:left;border-top:1px solid var(--bd);padding-top:6px}
+ .o .r br{display:none}
+ .t{display:inline-block;margin:2px 0 2px 0}.o .n+.t{margin-left:6px}.o>div:nth-child(2)>.t:first-child{margin-left:0}
+}
+.altwrap{border-radius:10px;overflow:hidden;background:#070a1c}
+#altcv{display:block;width:100%;border-radius:0;touch-action:pan-y;cursor:crosshair}
+.altinfo{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:.9rem}
+.altnote{margin:8px 0 0;font-size:.78rem;color:var(--mut);line-height:1.4}
+.tl{flex-wrap:wrap}
+.tabs{display:flex;flex:1 1 100%;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.tabs button{flex:1;min-height:38px;border:0;border-radius:0;background:var(--bg);color:var(--mut);font-size:.95rem;font-weight:500}
+.tabs button+button{border-left:1px solid var(--bd)}
+.tabs button.on{background:rgba(143,160,255,.16);background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);font-weight:700;box-shadow:inset 0 -2px 0 var(--ac)}
+.lbar{display:none;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px}
+.lbar button{width:auto;padding:0 14px;white-space:nowrap}
+.lbar #lDel{color:#f0707a;border-color:rgba(240,112,122,.55)}
+.o{position:relative}
+.bm{position:absolute;top:-1px;right:12px;width:40px;min-height:0;height:38px;padding:0;border:0;border-radius:0;background:transparent;color:var(--mut);opacity:.5;cursor:pointer;display:flex;align-items:flex-start;justify-content:center}
+.bm svg{width:20px;height:28px;fill:currentColor;display:block}
+.bm:hover{opacity:.85}
+.bm.on{color:#4ade80;opacity:1}
+@media(min-width:521px){.o{padding-right:56px}}
+@media(max-width:520px){.o>div:nth-child(2){padding-right:30px}.o .d{margin-right:-30px}}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mbox h3{margin:0 0 2px;font-size:1.05rem}
+.mbox .msub{color:var(--mut);font-size:.88rem;margin:0 0 10px}
+.mrow{flex-direction:row;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--bd);font-size:1rem;color:var(--fg);cursor:pointer}
+.mrow input{width:22px;min-height:22px;height:22px;flex:none;padding:0;accent-color:#4ade80}
+.mnew{display:flex;gap:8px;margin-top:12px}
+.mnew input{flex:1}.mnew button{width:auto;padding:0 14px}
+.mbtn{display:flex;gap:10px;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<div id="vl">
+<h1>🔭 WITNS (What's in the Night Sky) </h1>
+<p class="s">Data source: OpenNGC<br>Objects visible by location and date.</p>
+<div class="panel">
+<div class="grp"><h4>📍 Location</h4><div class="row">
+<label>Latitude (° ′ ″)<input id="lat" type="text" value="0° 00′ 00″ N" title="Accepts 0° 00′ 00″ N, 0 00 00 or 0.00. You can also paste “lat, lon” copied from Google Maps here"></label>
+<label>Longitude (° ′ ″)<input id="lon" type="text" value="0° 00′ 00″ W" title="Accepts 0° 00′ 00″ W, 0 00 0 W, -0.0 (E positive, W negative)"></label>
+<label class="mf sp2">Favorite locations<select id="fav"></select></label>
+<button class="g" id="favs">★ Save favorite</button>
+<button class="g" id="favd">🗑 Delete favorite</button>
+<button class="g" id="fexp">⬇ Export favorites</button>
+<button class="g" id="fimp">⬆ Import favorites</button>
+<input type="file" id="ffile" accept=".json,application/json" hidden>
+<button class="g full" id="gps">📍 Use my GPS</button>
+<div class="gmsg" id="gmsg" role="status" style="display:none"></div>
+</div></div>
+<div class="grp"><h4>🗓 Night and orientation</h4><div class="row">
+<label class="mf">Night of:<input id="date" type="date"></label>
+<label>Looking from<select id="f"></select></label>
+<label>to (clockwise)<select id="t"></select></label>
+</div></div>
+<div class="grp"><h4>⚙ Filters</h4><div class="row">
+<label>Minimum altitude (°)<input id="alt" type="number" inputmode="numeric" value="10" min="0" max="80"></label>
+<label>Max. magnitude<input id="mag" type="number" inputmode="decimal" step="0.5" value="9"></label>
+<label>Type<select id="ty"><option value="all">All</option><option value="g">Galaxies</option><option value="c">Clusters</option><option value="n">Nebulae</option></select></label>
+<label>Max. in list<input id="lim" type="number" inputmode="numeric" value="100" min="10" max="1000"></label>
+<button class="full" id="go">Calculate</button>
+</div></div>
+</div>
+<div id="cat">Preparing catalog…</div>
+<div id="info"></div>
+<div class="map" id="mapbox" style="display:none">
+<canvas id="cv"></canvas>
+<div class="lg"><span><i style="background:#ff8fa3"></i>Galaxy</span><span><i style="background:#ffd166"></i>Cluster</span><span><i style="background:#80ed99"></i>Nebula</span><span><i style="background:#4cc9f0"></i>Planetary</span><span><i style="background:#c77dff"></i>SN remnant</span><div class="salto"></div><span>Selected sector highlighted · center = zenith</span></div>
+</div>
+<div class="tl" id="tlbar" style="display:none"><b id="tm"></b><button class="g step" id="sm" aria-label="10 minutes earlier">−</button><input id="sl" type="range" min="0" max="0" value="0" aria-label="Time of night"><button class="g step" id="sp" aria-label="10 minutes later">+</button><div class="tabs" id="tabs"><button class="on" id="tbBest">Tonight's Objects</button><button id="tbMine">My Lists</button></div></div>
+<div class="lbar" id="lbar"><button class="g" id="lNew">＋ New</button><select id="lSel" aria-label="List"></select><button class="g" id="lDel">🗑 Delete</button></div>
+<div class="list" id="out"></div>
+<p class="s" style="text-align: center; margin-top: 20px">Only times when the Sun is more than 12° below the horizon are shown.<br>Times are in your browser's time zone.<br>Magnitude = V-Mag (or B-Mag if missing).<br>Moon: approximate phase only.</p>
+</div>
+<div id="vd" style="display:none"></div>
+</main>
+<div class="modal" id="modal"><div class="mbox" role="dialog" aria-modal="true">
+<h3>Save to a list</h3><p class="msub" id="ms"></p>
+<div id="mlists"></div>
+<div class="mnew"><input id="mnn" type="text" maxlength="40" placeholder="New list…"><button class="g" id="mna">Add</button></div>
+<div class="mbtn"><button class="g" id="mc">Cancel</button><button id="mok">Save</button></div>
+</div></div>
+<script>
+const $=i=>document.getElementById(i),R=Math.PI/180;
+const DIR=["N","NE","E","SE","S","SW","W","NW"];
+const TY={G:"Galaxy",GCl:"Globular cluster",OCl:"Open cluster","Cl+N":"Cluster + nebula",PN:"Planetary nebula",Neb:"Nebula",HII:"HII region",RfN:"Reflection nebula",EmN:"Emission nebula",DrkN:"Dark nebula",SNR:"Supernova remnant"};
+const GR={G:"g",GCl:"c",OCl:"c","Cl+N":"c",PN:"p",Neb:"n",HII:"n",RfN:"n",EmN:"n",DrkN:"n",SNR:"s"};
+const COL={g:"#ff8fa3",c:"#ffd166",p:"#4cc9f0",n:"#80ed99",s:"#c77dff"};
+const FIL={all:null,g:["g"],c:["c"],n:["n","p","s"]};
+DIR.forEach((d,i)=>{["f","t"].forEach(k=>$(k).add(new Option(d+" ("+i*45+"°)",i*45)))});
+$("f").value=315;$("t").value=45;
+
+/* ---------- Catálogo (OpenNGC embebido) ---------- */
+let OBJ=[],S=null;
+const CON=Object.fromEntries("And:Andromeda,Ant:Antlia,Aps:Apus,Aqr:Aquarius,Aql:Aquila,Ara:Ara,Ari:Aries,Aur:Auriga,Boo:Boötes,Cae:Caelum,Cam:Camelopardalis,Cnc:Cancer,CVn:Canes Venatici,CMa:Canis Major,CMi:Canis Minor,Cap:Capricornus,Car:Carina,Cas:Cassiopeia,Cen:Centaurus,Cep:Cepheus,Cet:Cetus,Cha:Chamaeleon,Cir:Circinus,Col:Columba,Com:Coma Berenices,CrA:Corona Australis,CrB:Corona Borealis,Crv:Corvus,Crt:Crater,Cru:Crux,Cyg:Cygnus,Del:Delphinus,Dor:Dorado,Dra:Draco,Equ:Equuleus,Eri:Eridanus,For:Fornax,Gem:Gemini,Gru:Grus,Her:Hercules,Hor:Horologium,Hya:Hydra,Hyi:Hydrus,Ind:Indus,Lac:Lacerta,Leo:Leo,LMi:Leo Minor,Lep:Lepus,Lib:Libra,Lup:Lupus,Lyn:Lynx,Lyr:Lyra,Men:Mensa,Mic:Microscopium,Mon:Monoceros,Mus:Musca,Nor:Norma,Oct:Octans,Oph:Ophiuchus,Ori:Orion,Pav:Pavo,Peg:Pegasus,Per:Perseus,Phe:Phoenix,Pic:Pictor,Psc:Pisces,PsA:Piscis Austrinus,Pup:Puppis,Pyx:Pyxis,Ret:Reticulum,Sge:Sagitta,Sgr:Sagittarius,Sco:Scorpius,Scl:Sculptor,Sct:Scutum,Ser:Serpens,Sex:Sextans,Tau:Taurus,Tel:Telescopium,Tri:Triangulum,TrA:Triangulum Australe,Tuc:Tucana,UMa:Ursa Major,UMi:Ursa Minor,Vel:Vela,Vir:Virgo,Vol:Volans,Vul:Vulpecula".split(",").map(x=>x.split(":")));
+const DATA_URL="files/NGC.json";
+const fmt=n=>n.replace(/^([A-Za-z]+)0*(\d+)/,"$1 $2");   // NGC0224 -> NGC 224
+/* Lee el texto JSON; si hay un error de sintaxis (p. ej. una coma de más al editar a mano) indica la línea */
+function parseJSONText(txt){
+  if(txt.charCodeAt(0)===0xFEFF)txt=txt.slice(1);
+  try{return JSON.parse(txt)}catch(e){
+    const msg=String((e&&e.message)||e),m=/position (\d+)/.exec(msg);
+    const where=m&&!/line \d+/.test(msg)?" (near line "+(txt.slice(0,+m[1]).split("\n").length)+")":"";
+    throw new Error("the JSON file has a syntax error"+where+": "+msg.slice(0,140))}
+}
+const IDK=/^(PGC|UGC|Arp|Sh2|LBN|Ced|Mel|Cr |Abell|PK|Cl |Tr |Collinder|Barnard|vdB|Stock|Trumpler|Harvard|Ruprecht|Berkeley|King|Basel|IRAS|LDN|HCG|VV|Mrk|Hickson)/;
+let SKIPPED=[],NOMAG=[];   // SKIPPED: datos con errores; NOMAG: objetos válidos pero sin magnitud (normal en OpenNGC)
+/* recs: lista de objetos con las claves de OpenNGC (Name, Type, RA, Dec, V-Mag, B-Mag, Common names, ...) */
+function loadRecords(recs){
+  if(!Array.isArray(recs))recs=recs&&(recs.objects||recs.data||recs.items);
+  if(!Array.isArray(recs))throw new Error("the JSON must be a list ( [ ... ] ) of objects, one per catalog entry");
+  const T=v=>v==null?"":String(v).trim();
+  const f1=v=>v===""||isNaN(+v)?"":(+v).toFixed(1).replace(/\.0$/,"");
+  const out=[];SKIPPED=[];NOMAG=[];
+  recs.forEach((c,idx)=>{
+    if(!c||typeof c!=="object")return;
+    const ty=T(c.Type),gr=GR[ty];if(!gr)return;                 // tipos que no se muestran (estrellas, duplicados...)
+    const name=T(c.Name),ra=T(c.RA),de=T(c.Dec),tag=name||("entry #"+(idx+1));
+    const mg=parseFloat(T(c["V-Mag"]))||parseFloat(T(c["B-Mag"]));
+    if(!name){SKIPPED.push(tag+": no Name");return}
+    if(!ra||!de){SKIPPED.push(tag+": no RA/Dec");return}
+    if(isNaN(mg)){NOMAG.push(tag);return}
+    const rr=ra.split(":").map(Number),dd=de.split(":"),sg=dd[0].trim().startsWith("-")?-1:1;
+    const raD=rr[0]*15+(rr[1]||0)*.25+(rr[2]||0)/240,deD=sg*(Math.abs(+dd[0])+(+dd[1]||0)/60+(+dd[2]||0)/3600);
+    if(!isFinite(raD)||!isFinite(deD)){SKIPPED.push(tag+": invalid RA/Dec ("+ra+" / "+de+")");return}
+    const cat=fmt(name),m=parseInt(T(c.M))||0,names=T(c["Common names"]),A=f1(T(c.MajAx)),B=f1(T(c.MinAx));
+    const idn=T(c.Identifiers).split(",").map(x=>x.trim()).filter(x=>IDK.test(x)).slice(0,6).join(",");
+    const notes=[T(c["NED notes"]),T(c["OpenNGC notes"])].filter(Boolean).join(" ");
+    out.push({id:m?"M"+m:cat,cat,m,names,nm:names.split(",")[0].trim(),ty,g:gr,ra:raD,de:deD,mg,co:T(c.Const),sz:A?A+"′"+(B?"×"+B+"′":""):"",A,B,
+      pa:T(c.PosAng),bm:T(c["B-Mag"]),vm:T(c["V-Mag"]),sb:T(c.SurfBr),hub:T(c.Hubble),rv:T(c.RadVel),z:T(c.Redshift),pax:T(c.Pax),
+      ngc:T(c.NGC),ic:T(c.IC),idn,notes});
+  });
+  if(!out.length)throw new Error("no valid objects found (each entry needs Type, Name, RA, Dec and a V-Mag or B-Mag)");
+  if(SKIPPED.length)console.warn("WITNS: "+SKIPPED.length+" entries were skipped because of invalid data:\n"+SKIPPED.join("\n"));
+  if(NOMAG.length)console.info("WITNS: "+NOMAG.length+" valid entries have no V-Mag or B-Mag and are not shown:\n"+NOMAG.join(", "));
+  OBJ=out;BYCAT=null;
+}
+function finishLoad(){
+  const el=$("cat");el.style.color="";el.style.textAlign="center";
+  el.textContent="OpenNGC catalog: "+OBJ.length+" objects with magnitude (galaxies, clusters and nebulae)."+(SKIPPED.length?" ⚠ "+SKIPPED.length+(SKIPPED.length===1?" entry was":" entries were")+" skipped because of invalid data (Name, RA or Dec); details in the browser console (F12).":"");
+  calc();route();
+}
+function catalogError(msg){
+  const el=$("cat");el.style.textAlign="left";el.style.color="#e5484d";el.innerHTML="";
+  const p=document.createElement("div");p.textContent="Could not load the catalog (“"+DATA_URL+"”): "+msg;
+  const h=document.createElement("div");h.style.cssText="color:var(--mut);margin-top:6px";
+  h.textContent="Check that the file is in the “files” folder next to this page, with exactly that name. If you opened the HTML file directly from your device, the browser blocks loading it: use the page's GitHub Pages address instead, or choose the JSON file by hand:";
+  const inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json,text/plain";inp.style.marginTop="8px";
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
+    try{loadRecords(parseJSONText(decodeBuf(await f.arrayBuffer())));finishLoad()}catch(e){catalogError(String((e&&e.message)||e))}};
+  const b=document.createElement("button");b.className="g";b.textContent="↻ Try again";b.style.marginTop="8px";b.onclick=()=>load();
+  el.append(p,h,inp,b)}
+function defaultDate(){
+  const n=Date.now(),J=jd(n),sn=sun(J),dark=altaz(sn.ra,sn.de,J,LAST.lat,LAST.lon).alt<-12;
+  const ref=(dark&&new Date(n).getHours()<12)?n-12*36e5:n;   // de madrugada: la noche que empezó ayer; si no, la de hoy
+  return new Date(ref-new Date(ref).getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+async function load(){
+  if(!$("date").value)$("date").value=defaultDate();
+  const el=$("cat");el.style.color="";el.style.textAlign="center";el.textContent="Loading catalog…";
+  try{
+    const r=await fetch(DATA_URL,{cache:"no-cache"});
+    if(!r.ok)throw new Error("HTTP "+r.status+(r.status===404?" (file not found)":""));
+    loadRecords(parseJSONText(await r.text()));finishLoad();
+  }catch(e){catalogError(String((e&&e.message)||e))}
+}
+
+/* ---------- Astronomía ---------- */
+const jd=t=>t/864e5+2440587.5;
+function sun(J){const n=J-2451545,L=280.46+.9856474*n,g=(357.528+.9856003*n)*R,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-4e-7*n)*R;return{ra:Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/R,de:Math.asin(Math.sin(e)*Math.sin(l))/R}}
+function altaz(ra,de,J,lat,lon){const lst=280.46061837+360.98564736629*(J-2451545)+lon,H=(lst-ra)*R,p=lat*R,d=de*R;
+const alt=Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H))/R;
+const az=(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(d)*Math.cos(p))/R+180+360)%360;return{alt,az}}
+const hm=T=>new Date(T).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+
+const LAST={lat:0,lon:0};
+function parseCoord(str){
+  const t=String(str).trim().toUpperCase().replace(",","."),n=t.match(/\d+(?:\.\d+)?/g);
+  if(!n)return NaN;
+  const sg=(t.startsWith("-")||/[SOW]/.test(t))?-1:1;
+  return sg*((+n[0])+(+(n[1]||0))/60+(+(n[2]||0))/3600);
+}
+function fmtC(v,isLat){const a=Math.round(Math.abs(v)*3600),d=Math.floor(a/3600),m=Math.floor(a%3600/60),sc=a%60;
+  return d+"° "+String(m).padStart(2,"0")+"′ "+String(sc).padStart(2,"0")+"″ "+(isLat?(v<0?"S":"N"):(v<0?"W":"E"))}
+const PAIR=/^\s*(-?\d+(?:[.,]\d+)?)\s*[,;]\s*(-?\d+(?:[.,]\d+)?)\s*$/;
+function readC(id){const el=$(id);
+  if(id==="lat"){const m=el.value.match(PAIR);if(m){el.value=m[1].replace(",",".");$("lon").value=m[2].replace(",",".")}}
+  const v=parseCoord(el.value),lim=id==="lat"?90:180;
+  if(isNaN(v)||Math.abs(v)>lim){el.style.borderColor="#e5484d";setTimeout(()=>el.style.borderColor="",1800)}else LAST[id]=v;
+  el.value=fmtC(LAST[id],id==="lat");return LAST[id]}
+function calc(){
+  const lat=readC("lat"),lon=readC("lon"),minA=+$("alt").value,maxM=+$("mag").value,f=+$("f").value,t=+$("t").value,lim=+$("lim").value||100,fl=FIL[$("ty").value];
+  const [y,m,d]=$("date").value.split("-").map(Number),t0=new Date(y,m-1,d,12).getTime();
+  const span=(t-f+360)%360,full=f===t,inS=a=>full||((a-f+360)%360)<=span;
+  const steps=[];for(let i=0;i<=144;i++){const T=t0+i*6e5,J=jd(T),s=sun(J);if(altaz(s.ra,s.de,J,lat,lon).alt<-12)steps.push({T,J})}
+  const mj=jd(t0)-2451550.1,age=((mj%29.530588)+29.530588)%29.530588,ill=Math.round((1-Math.cos(age/29.530588*2*Math.PI))/2*100);
+  syncFav();const prev=S&&S.steps[+$("sl").value]?{key:S.key,T:S.steps[+$("sl").value].T}:null;
+  const inf=$("info"),out=$("out");out.innerHTML="";S=null;$("mapbox").style.display=$("tlbar").style.display=$("lbar").style.display="none";
+  if(!OBJ.length)return;
+  if(!steps.length){inf.textContent="No astronomical night on that date at that latitude (the Sun never goes below −12°).";return}
+  const cand=OBJ.filter(o=>o.mg!==null&&o.mg<=maxM&&(!fl||fl.includes(o.g)));
+  const best=new Map();
+  cand.forEach(o=>{let b=null;steps.forEach(s=>{const p=altaz(o.ra,o.de,s.J,lat,lon);if(p.alt>=minA&&inS(p.az)&&(!b||p.alt>b.alt))b={...p,T:s.T}});if(b)best.set(o,b)});
+  /*const head=`Noche oscura: <b>${hm(steps[0].T)}</b> – <b>${hm(steps[steps.length-1].T)}</b><br>Luna ≈ ${ill}% · sector ${full?"todo el cielo":DIR[f/45]+" → "+DIR[t/45]}<br><b>${best.size}</b> objetos en algún momento de la noche`;*/
+  const head = `<div style="text-align: center;">Dark night: <b>${hm(steps[0].T)}</b> – <b>${hm(steps[steps.length-1].T)}</b><br>Moon ≈ ${ill}% · sector ${full?"whole sky":DIR[f/45]+" → "+DIR[t/45]}<br><b>${best.size}</b> objects at some point during the night</div>`;
+  S={t0,lat,lon,steps,cand,best,f,t,full,inS,minA,lim,head,top:new Set()};
+  S.key=t0+"|"+lat+"|"+lon;
+  const sl=$("sl");sl.max=steps.length-1;
+  let idx=prev&&prev.key===S.key?steps.findIndex(q=>q.T===prev.T):-1;
+  if(idx<0){const nw=Date.now();let dm=Infinity;steps.forEach((q,i)=>{const dd=Math.abs(q.T-nw);if(dd<dm){dm=dd;idx=i}});if(dm>3.1e5)idx=0}
+  sl.value=idx;
+  $("mapbox").style.display="block";$("tlbar").style.display="flex";upd();
+}
+
+let BYCAT=null;
+function peak(o){const {lat,lon,steps}=S;let m=null;steps.forEach(q=>{const p=altaz(o.ra,o.de,q.J,lat,lon);if(!m||p.alt>m.alt)m={alt:p.alt,T:q.T}});return m}
+const BM='<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M3 0h14a3 3 0 0 1 3 3v25l-10-6.5L0 28V3a3 3 0 0 1 3-3z"/></svg>';
+function renderList(){
+  const {lat,lon,steps,cand,best,inS,minA,lim,head}=S,st=steps[+$("sl").value],out=$("out");out.innerHTML="";
+  $("lbar").style.display=tab==="mine"?"grid":"none";
+  const vis=[];
+  cand.forEach(o=>{const p=altaz(o.ra,o.de,st.J,lat,lon);if(p.alt>=minA&&inS(p.az))vis.push({o,p})});
+  vis.sort((a,c)=>a.o.mg-c.o.mg);
+  S.top=new Set(vis.slice(0,lim).map(v=>v.o));
+  let rows,msg,empty;
+  if(tab==="mine"){
+    if(!BYCAT)BYCAT=new Map(OBJ.map(o=>[o.cat,o]));
+    const L=LISTS[curL];rows=[];
+    (L?L.ids:[]).forEach(id=>{const o=BYCAT.get(id);if(o)rows.push({o,p:altaz(o.ra,o.de,st.J,lat,lon)})});
+    rows.sort((x,y)=>x.o.mg-y.o.mg);rows.forEach(r=>r.b=peak(r.o));
+    msg=L?`List “${esc(L.n)}”: <b>${rows.length}</b> ${rows.length===1?"object":"objects"} · <b>${rows.filter(r=>r.p.alt>0).length}</b> above the horizon at <b>${hm(st.T)}</b>`:"You don't have any lists yet";
+    empty=L?"This list is empty. Go back to “Tonight's Objects” and tap an object's bookmark to add it.":"Tap “＋ New” to create your first list, or the bookmark on any object in “Tonight's Objects” to save it.";
+  }else{
+    rows=vis.slice(0,lim);rows.forEach(r=>r.b=best.get(r.o));
+    msg=`At <b>${hm(st.T)}</b> there ${vis.length===1?"is":"are"} <b>${vis.length}</b> visible in the sector${vis.length>lim?` (showing the ${lim} brightest)`:""}`;
+    empty="Nothing visible in the sector at this time with these filters. Move the time, widen the sector or raise the magnitude.";
+  }
+  $("info").innerHTML=head+`<div style="text-align: center;"><br>${msg}</div>`;
+  rows.forEach(({o,p,b})=>{const e=document.createElement("div");e.className="o";e.style.borderLeftColor=COL[o.g];e.onclick=()=>openObj(o);
+    if(p.alt<0)e.style.opacity=".65";
+    const ahora=p.alt>=0?`Now: altitude ${p.alt.toFixed(0)}°, azimuth ${p.az.toFixed(0)}° (${DIR[Math.round(p.az/45)%8]})`:"Now: below the horizon";
+    const mej=b&&b.alt>0?`<br>best at ${hm(b.T)} (${b.alt.toFixed(0)}°)`:"<br>Not visible during the dark night";
+    e.innerHTML=`<div class="id">${o.id}</div><div>${o.nm?`<span class="n">${o.nm}</span>`:""}<span class="t"><i class="dot" style="background:${COL[o.g]}"></i>${TY[o.ty]}</span><div class="d">${o.id!==o.cat?o.cat+" · ":""}${o.co}${o.sz?" · "+o.sz:""}<br>${ahora}${mej}</div></div><div class="r">mag ${o.mg.toFixed(1)}<br><span style="color:var(--ac)">details ›</span></div><button class="bm${inAny(o)?" on":""}" aria-label="Save to a list" title="Save to a list">${BM}</button>`;
+    e.querySelector(".bm").onclick=ev=>{ev.stopPropagation();openAssign(o)};
+    out.append(e)});
+  if(!rows.length)out.textContent=empty;
+}
+function upd(){$("tm").textContent=hm(S.steps[+$("sl").value].T);renderList();draw()}
+
+/* ---------- Mapa del cielo ---------- */
+function draw(){
+  if(!S||$("mapbox").clientWidth<50)return;
+  const {lat,lon,steps,cand,f,t,full,inS}=S,st=steps[+$("sl").value];$("tm").textContent=hm(st.T);
+  const cv=$("cv"),W=Math.min($("mapbox").clientWidth-24,620),dpr=window.devicePixelRatio||1;
+  cv.style.width=cv.style.height=W+"px";cv.width=cv.height=W*dpr;
+  const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  const cs=getComputedStyle(document.documentElement),sky=cs.getPropertyValue("--sky").trim(),lc=cs.getPropertyValue("--skyl").trim();
+  const c=W/2,Rr=c-22;
+  x.fillStyle=sky;x.fillRect(0,0,W,W);
+  if(!full){x.beginPath();x.moveTo(c,c);x.arc(c,c,Rr,-Math.PI/2+f*R,-Math.PI/2+t*R,false);x.closePath();x.fillStyle="rgba(143,160,255,.18)";x.fill()}
+  x.strokeStyle=lc;x.globalAlpha=.35;x.lineWidth=1;
+  [1,2/3,1/3].forEach(k=>{x.beginPath();x.arc(c,c,Rr*k,0,7);x.stroke()});
+  for(let a=0;a<360;a+=45){x.beginPath();x.moveTo(c,c);x.lineTo(c+Rr*Math.sin(a*R),c-Rr*Math.cos(a*R));x.stroke()}
+  x.globalAlpha=1;x.fillStyle=lc;x.font="600 13px system-ui";x.textAlign="center";x.textBaseline="middle";
+  DIR.forEach((d,i)=>{const a=i*45*R;x.fillText(d,c+(Rr+12)*Math.sin(a),c-(Rr+12)*Math.cos(a))});
+  x.font="10px system-ui";x.globalAlpha=.7;x.fillText("60°",c+4,c-Rr/3-6);x.fillText("30°",c+4,c-Rr*2/3-6);x.globalAlpha=1;
+  const pts=[];
+  cand.forEach(o=>{const p=altaz(o.ra,o.de,st.J,lat,lon);if(p.alt<=0)return;const r=Rr*(90-p.alt)/90;
+    pts.push({o,p,px:c+r*Math.sin(p.az*R),py:c-r*Math.cos(p.az*R),on:inS(p.az)&&p.alt>=(+$("alt").value)})});
+  pts.sort((a,b)=>a.on-b.on);
+  pts.forEach(q=>{const rad=Math.max(2,6.5-q.o.mg*.5);x.globalAlpha=q.on?.95:.3;x.fillStyle=COL[q.o.g];x.beginPath();x.arc(q.px,q.py,rad,0,7);x.fill()});
+  x.globalAlpha=1;x.fillStyle="#fff";x.textAlign="left";x.textBaseline="middle";x.font="600 11px system-ui";
+  const placed=[],maxL=W<420?10:18;
+  pts.filter(q=>q.on&&S.top.has(q.o)).sort((a,b)=>a.o.mg-b.o.mg).forEach(q=>{
+    if(placed.length>=maxL)return;const w=q.o.id.length*6.6+4,bx=q.px+6,by=q.py-12;
+    if(placed.some(r=>bx<r.x+r.w&&bx+w>r.x&&by<r.y+13&&by+13>r.y))return;
+    placed.push({x:bx,y:by,w});x.fillText(q.o.id,bx,by+6.5)});
+}
+let pend=false;
+const updR=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;if(S)upd()})};
+$("sl").oninput=updR;
+$("sm").onclick=()=>{$("sl").value=Math.max(0,+$("sl").value-1);updR()};
+$("sp").onclick=()=>{$("sl").value=Math.min(+$("sl").max,+$("sl").value+1);updR()};window.addEventListener("resize",draw);
+
+/* ---------- Ficha de objeto ---------- */
+let y0=0,inApp=false;
+const slug=o=>o.cat.replace(/ /g,"_");
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function openObj(o){y0=window.scrollY;inApp=true;location.hash=slug(o)}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)),o=h&&S&&OBJ.find(x=>slug(x)===h);
+  if(o){$("vl").style.display="none";$("vd").style.display="";showDetail(o);window.scrollTo(0,0)}
+  else{$("vd").style.display="none";$("vl").style.display="";draw();window.scrollTo(0,y0)}
+}
+window.addEventListener("hashchange",route);
+function hms(deg){const h=deg/15,H=Math.floor(h),M=Math.floor((h-H)*60),S=((h-H)*60-M)*60;return String(H).padStart(2,"0")+"h "+String(M).padStart(2,"0")+"m "+S.toFixed(1)+"s"}
+function dms(deg){const sg=deg<0?"−":"+",a=Math.abs(deg),D=Math.floor(a),M=Math.floor((a-D)*60),S=((a-D)*60-M)*60;return sg+String(D).padStart(2,"0")+"° "+String(M).padStart(2,"0")+"′ "+S.toFixed(0)+"″"}
+const dmsU=deg=>{const a=Math.round(deg*3600),D=Math.floor(a/3600),M=Math.floor(a%3600/60);return D+"° "+String(M).padStart(2,"0")+"′ "+String(a%60).padStart(2,"0")+"″"};
+function gal(ra,de){const a=ra*R,d=de*R,aG=192.85948*R,dG=27.12825*R,b=Math.asin(Math.sin(d)*Math.sin(dG)+Math.cos(d)*Math.cos(dG)*Math.cos(a-aG)),
+  l=122.93192-Math.atan2(Math.cos(d)*Math.sin(a-aG),Math.sin(d)*Math.cos(dG)-Math.cos(d)*Math.sin(dG)*Math.cos(a-aG))/R;return{l:((l%360)+360)%360,b:b/R}}
+const dirN=a=>DIR[Math.round(a/45)%8];
+/* ---------- Gráfica de altitud ---------- */
+let ALT=null;
+function altInit(o,selT){
+  const {t0,lat,lon,f,t,full,inS,minA}=S,pts=[];
+  for(let i=0;i<=288;i++){const T=t0+i*3e5,J=jd(T),p=altaz(o.ra,o.de,J,lat,lon),sn=sun(J);
+    pts.push({T,alt:p.alt,az:p.az,sa:altaz(sn.ra,sn.de,J,lat,lon).alt})}
+  /* ventana: de la puesta de Sol a la salida del siguiente (si no existen, las 24 h completas) */
+  let i0=-1,i1=-1;
+  for(let i=1;i<pts.length;i++){if(i0<0&&pts[i-1].sa>0&&pts[i].sa<=0)i0=i;else if(i0>=0&&pts[i].sa>0){i1=i-1;break}}
+  if(i0<0||i1<0){i0=0;i1=pts.length-1}
+  const Tm=pts[i0].T,TM=pts[i1].T,inW=e=>e.T>=Tm&&e.T<=TM;
+  /* cruces con el horizonte, interpolados */
+  const ev=[];
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];
+    if((a.alt<0)!==(b.alt<0)){const k=-a.alt/(b.alt-a.alt),da=((b.az-a.az+540)%360)-180;
+      ev.push({up:b.alt>=0,T:a.T+k*3e5,az:(a.az+da*k+360)%360})}}
+  const rise=ev.find(e=>e.up&&inW(e))||ev.find(e=>e.up),set=ev.find(e=>!e.up&&inW(e))||ev.find(e=>!e.up);
+  let cul=pts.slice(i0,i1+1).reduce((m,p)=>p.alt>m.alt?p:m,pts[i0]);
+  const mx=pts.reduce((m,p)=>Math.max(m,p.alt),-99);
+  if(mx>cul.alt+0.5)cul=pts.reduce((m,p)=>p.alt>m.alt?p:m,pts[0]);
+  const dia=e=>inW(e)?"":" <span style='color:var(--mut)'>(daytime)</span>";
+  const parts=[];
+  if(rise)parts.push(`⬆ Rises <b>${hm(rise.T)}</b> · azimuth ${rise.az.toFixed(0)}° (${dirN(rise.az)})${dia(rise)}`);
+  if(mx>0)parts.push(`▲ Peak <b>${hm(cul.T)}</b> · ${cul.alt.toFixed(0)}°${inW(cul)?"":" <span style='color:var(--mut)'>(daytime)</span>"}`);
+  if(set)parts.push(`⬇ Sets <b>${hm(set.T)}</b> · azimuth ${set.az.toFixed(0)}° (${dirN(set.az)})${dia(set)}`);
+  if(!rise&&!set)parts.length=0,parts.push(mx>0?"Circumpolar: always above the horizon":"Never rises at this latitude");
+  const sec=full?"whole sky":DIR[f/45]+" → "+DIR[t/45];
+  ALT={o,pts,i0,i1,Tm,TM,rise,set,selT,cur:null,col:COL[o.g],minA,inS,
+    info:parts.map(x=>`<span>${x}</span>`).join(""),
+    note:`Solid stroke: inside your sector (${sec}) and above ${minA}° altitude. Faint stroke: outside the sector or below the minimum altitude. Tap or hover over the chart to see the altitude at each hour.`};
+  return ALT;
+}
+const ANC=[[0,255,176,80,.55],[-6,235,110,90,.45],[-12,110,90,190,.42],[-18,45,55,130,.4],[-26,7,10,28,0]];
+function BAND(a){if(a>=0)return `rgba(${ANC[0].slice(1,4)},${ANC[0][4]})`;
+  for(let i=1;i<ANC.length;i++){const u=ANC[i-1],v=ANC[i];if(a>=v[0]){const k=(u[0]-a)/(u[0]-v[0]);
+    return `rgba(${[1,2,3].map(j=>Math.round(u[j]+(v[j]-u[j])*k))},${(u[4]+(v[4]-u[4])*k).toFixed(3)})`}}
+  return "rgba(7,10,28,0)"}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function drawAlt(){
+  const A=ALT,cv=$("altcv");if(!A||!cv)return;
+  const cw=cv.parentElement.clientWidth;if(cw<60)return;
+  const H=cw<480?190:230,dpr=window.devicePixelRatio||1;
+  cv.style.height=H+"px";cv.width=Math.round(cw*dpr);cv.height=Math.round(H*dpr);
+  const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  const L=30,Rm=8,Tp=10,B=20,pw=cw-L-Rm,ph=H-Tp-B,ymin=-30,ymax=90,{Tm,TM,pts,i0,i1}=A;
+  const X=T=>L+(T-Tm)/(TM-Tm)*pw,Y=a=>Tp+(ymax-Math.max(ymin,Math.min(ymax,a)))/(ymax-ymin)*ph;
+  A.X0=L;A.pw=pw;
+  x.fillStyle="#070a1c";x.fillRect(0,0,cw,H);
+  x.save();x.beginPath();x.rect(L,Tp,pw,ph);x.clip();
+  const gr=x.createLinearGradient(X(Tm),0,X(TM),0);
+  for(let i=i0;i<=i1;i++)gr.addColorStop((pts[i].T-Tm)/(TM-Tm),BAND(pts[i].sa));
+  x.fillStyle=gr;x.fillRect(L,Tp,pw,ph);
+  /* rejilla */
+  x.lineWidth=1;x.font="10px system-ui";
+  [30,60].forEach(a=>{x.strokeStyle="rgba(255,255,255,.12)";x.beginPath();x.moveTo(L,Y(a));x.lineTo(L+pw,Y(a));x.stroke()});
+  const d=new Date(Tm);d.setMinutes(0,0,0);const stepH=pw/((TM-Tm)/36e5)<30?2:1;
+  for(let T=d.getTime()+36e5;T<=TM;T+=36e5){if(new Date(T).getHours()%stepH)continue;x.strokeStyle="rgba(255,255,255,.1)";x.beginPath();x.moveTo(X(T),Tp);x.lineTo(X(T),Tp+ph);x.stroke()}
+  x.setLineDash([5,4]);x.strokeStyle="#2dd4bf";x.beginPath();x.moveTo(L,Y(0));x.lineTo(L+pw,Y(0));x.stroke();x.setLineDash([]);
+  /* curva */
+  x.lineCap="round";
+  for(let i=i0;i<i1;i++){const a=pts[i],b=pts[i+1],up=(a.alt+b.alt)/2>=0,on=up&&A.inS(b.az)&&b.alt>=A.minA;
+    x.beginPath();x.moveTo(X(a.T),Y(a.alt));x.lineTo(X(b.T),Y(b.alt));
+    x.strokeStyle=A.col;x.globalAlpha=on?1:(up?.5:.22);x.lineWidth=on?3:2;x.stroke()}
+  x.globalAlpha=1;
+  /* ahora */
+  const nw=Date.now();
+  if(nw>=Tm&&nw<=TM){x.setLineDash([3,4]);x.strokeStyle="rgba(45,212,191,.8)";x.beginPath();x.moveTo(X(nw),Tp);x.lineTo(X(nw),Tp+ph);x.stroke();x.setLineDash([])}
+  x.restore();
+  /* ejes */
+  x.fillStyle="rgba(255,255,255,.65)";x.textAlign="right";x.textBaseline="middle";
+  [0,30,60,90].forEach(a=>x.fillText(a+"°",L-4,Y(a)));
+  x.textAlign="center";x.textBaseline="alphabetic";
+  for(let T=d.getTime()+36e5;T<=TM;T+=36e5){const h=new Date(T).getHours();if(h%stepH)continue;x.fillText(h+"h",X(T),H-6)}
+  if(nw>=Tm&&nw<=TM){x.font="bold 9px system-ui";const w=x.measureText("NOW").width+10,bx=Math.max(L,Math.min(X(nw)-w/2,L+pw-w));
+    x.fillStyle="#14b8a6";rr(x,bx,Tp+2,w,15,7);x.fill();x.fillStyle="#fff";x.textBaseline="middle";x.fillText("NOW",bx+w/2,Tp+9.5)}
+  /* salida y puesta */
+  x.font="bold 11px system-ui";x.textBaseline="alphabetic";
+  [A.rise,A.set].forEach(e=>{if(!e||e.T<Tm||e.T>TM)return;
+    x.fillStyle="#fff";x.strokeStyle=A.col;x.lineWidth=2;x.beginPath();x.arc(X(e.T),Y(0),4.5,0,7);x.fill();x.stroke();
+    x.fillStyle="#fff";x.textAlign=e.up?"left":"right";x.fillText((e.up?"↑ ":"↓ ")+hm(e.T),X(e.T)+(e.up?7:-7),Y(0)+15)});
+  /* cursor + etiqueta */
+  const T=Math.max(Tm,Math.min(TM,A.cur??A.selT)),q=pts[Math.round((T-pts[0].T)/3e5)],px=X(q.T),py=Y(q.alt);
+  x.setLineDash([2,3]);x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=1;x.beginPath();x.moveTo(px,Tp);x.lineTo(px,Tp+ph);x.stroke();x.setLineDash([]);
+  x.fillStyle="#fff";x.strokeStyle=A.col;x.lineWidth=2.5;x.beginPath();x.arc(px,py,5,0,7);x.fill();x.stroke();
+  const txt=`alt ${q.alt.toFixed(0)}° · ${dirN(q.az)} ${q.az.toFixed(0)}° · ${hm(q.T)}`;
+  x.font="12px system-ui";const w=x.measureText(txt).width+16,h=24;
+  const bx=Math.max(L,Math.min(px-w/2,L+pw-w));let by=py-h-10;if(by<Tp)by=py+10;
+  x.fillStyle="rgba(12,16,40,.92)";x.strokeStyle="rgba(255,255,255,.25)";x.lineWidth=1;rr(x,bx,by,w,h,6);x.fill();x.stroke();
+  x.fillStyle="#fff";x.textAlign="left";x.textBaseline="middle";x.fillText(txt,bx+8,by+h/2+.5);
+}
+function altBind(){
+  const cv=$("altcv"),mv=e=>{const A=ALT,r=cv.getBoundingClientRect();A.cur=Math.max(A.Tm,Math.min(A.TM,A.Tm+(e.clientX-r.left-A.X0)/A.pw*(A.TM-A.Tm)));drawAlt()};
+  cv.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")cv.setPointerCapture(e.pointerId);mv(e)});
+  cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)mv(e)});
+  cv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){ALT.cur=null;drawAlt()}});
+}
+window.addEventListener("resize",()=>{if($("altcv")&&$("vd").style.display!=="none")drawAlt()});
+
+function showDetail(o){
+  const {t0,lat,lon,steps,f,t,full,inS,minA}=S,col=COL[o.g],row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+  /* visibilidad */
+  let rise=null,set=null,tr=null,mx=-99,prev=null;
+  for(let i=0;i<=288;i++){const T=t0+i*3e5,p=altaz(o.ra,o.de,jd(T),lat,lon);
+    if(prev!==null){if(prev<0&&p.alt>=0&&!rise)rise=T;if(prev>=0&&p.alt<0&&!set)set=T}
+    if(p.alt>mx){mx=p.alt;tr=T}prev=p.alt}
+  let any=null,sec=null;
+  steps.forEach(s=>{const p=altaz(o.ra,o.de,s.J,lat,lon);if(!any||p.alt>any.alt)any={...p,T:s.T};if(p.alt>=minA&&inS(p.az)&&(!sec||p.alt>sec.alt))sec={...p,T:s.T}});
+  const st=steps[+$("sl").value],now=altaz(o.ra,o.de,st.J,lat,lon);
+  const line=(q)=>q?`${hm(q.T)} · altitude ${q.alt.toFixed(0)}° · azimuth ${q.az.toFixed(0)}° (${dirN(q.az)})`:"";
+  const vis=[
+    row("Rises",rise?hm(rise):(mx>0?"Always above the horizon (circumpolar)":"Never rises at this latitude")),
+    row("Transit (max. altitude)",mx>0?hm(tr)+" · altitude "+mx.toFixed(0)+"°":""),
+    row("Sets",set?hm(set):(mx>0?"—":"")),
+    row("At the selected time ("+hm(st.T)+")",now.alt>0?`altitude ${now.alt.toFixed(0)}° · azimuth ${now.az.toFixed(0)}° (${dirN(now.az)})`:"Below the horizon"),
+    row("Best time during the dark night",any&&any.alt>0?line(any):"Not visible during the dark night"),
+    row("Best time in your sector ("+(full?"whole sky":DIR[f/45]+" → "+DIR[t/45])+")",sec?line(sec):"Outside the sector or below "+minA+"° during the dark night")
+  ].join("");
+  /* datos del catálogo */
+  const g=gal(o.ra,o.de);
+  const mags=[o.vm?"V "+(+o.vm).toFixed(2):"",o.bm?"B "+(+o.bm).toFixed(2):""].filter(Boolean).join(" · ");
+  let dist="";
+  if(+o.pax>0)dist=Math.round(3261.6/+o.pax).toLocaleString("en-US")+" light-years (parallax)";
+  else if(o.g==="g"&&+o.rv>1500)dist="≈ "+Math.round(+o.rv/70*3.2616).toLocaleString("en-US")+" million light-years (rough estimate using H₀ = 70 km/s/Mpc)";
+  const alias=[o.cat,o.ngc?"NGC "+o.ngc.replace(/^0+/,""):"",o.ic?"IC "+o.ic.replace(/^0+/,""):""].filter((v,i,a)=>v&&v!==o.id&&a.indexOf(v)===i);
+  const title=o.nm||o.id;
+  const A=altInit(o,st.T);
+  $("vd").innerHTML=`<button class="back" id="bk">← Back to list</button>
+  <div class="dh" style="border-left-color:${col}"><h2>${esc(title)}</h2><div class="sub">${o.nm?"<b>"+esc(o.id)+"</b>":""}${alias.length?(o.nm?" · ":"")+esc(alias.join(" · ")):""}${o.names.includes(",")?"<br>"+esc(o.names.split(",").slice(1).join(" · ")):""}</div></div>
+  <div class="card"><h3>Altitude during the night (${new Date(t0).toLocaleDateString("en-GB")})</h3><div class="altwrap"><canvas id="altcv"></canvas></div><div class="altinfo">${A.info}</div><p class="altnote">${A.note}</p></div>
+  <div class="card"><h3>Visibility at your location<br>(${new Date(t0).toLocaleDateString("en-GB")} · ${fmtC(lat,true)}, ${fmtC(lon,false)})</h3><dl class="kv">${vis}</dl></div>
+  <div class="card"><h3>Object data (OpenNGC)</h3><dl class="kv">
+  ${row("Type",`<i class="dot" style="background:${col}"></i>${TY[o.ty]}`)}
+  ${row("Magnitude",(mags?mags+" · ":"")+"used: "+o.mg.toFixed(2))}
+  ${row("Surface brightness",o.sb?(+o.sb).toFixed(2)+" mag/arcsec²":"")}
+  ${row("Constellation",o.co?(CON[o.co]||o.co)+" ("+o.co+")":"")}
+  ${row("RA / Dec (J2000)",hms(o.ra)+" / "+dms(o.de))}
+  ${row("Galactic coords","l "+dmsU(g.l)+" / b "+dms(g.b))}
+  ${row("Size",o.A?o.A+"′"+(o.B?" × "+o.B+"′":"")+(+o.A>=60?" ("+(o.A/60).toFixed(1)+"°)":""):"")}
+  ${row("Position angle",o.pa?o.pa+"°":"")}
+  ${row("Morphology (Hubble)",esc(o.hub))}
+  ${row("Radial velocity",o.rv?(+o.rv).toLocaleString("en-US")+" km/s":"")}
+  ${row("Redshift",o.z)}
+  ${row("Distance",dist)}
+  ${row("Other identifiers",esc(o.idn))}
+  ${row("Notes",esc(o.notes))}
+  </dl></div>
+  <p class="s">Data source: OpenNGC.<br>Visibility is geometric (no refraction or light pollution) and times are in your browser's time zone.</p>`;
+  altBind();drawAlt();
+  $("bk").onclick=()=>{if(inApp)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}};
+}
+
+/* ---------- Ubicaciones favoritas ---------- */
+let FAVS=[];
+function stGet(){try{return JSON.parse(localStorage.getItem("cp_favs")||"[]").filter(f=>f&&f.n&&isFinite(f.lat)&&isFinite(f.lon))}catch(e){return[]}}
+function stSet(){try{localStorage.setItem("cp_favs",JSON.stringify(FAVS));return true}catch(e){return false}}
+function syncFav(){const i=FAVS.findIndex(f=>Math.abs(f.lat-LAST.lat)<5e-4&&Math.abs(f.lon-LAST.lon)<5e-4);$("fav").value=i<0?"":String(i)}
+function renderFav(){const el=$("fav");el.innerHTML="";el.add(new Option(FAVS.length?"— Choose a favorite —":"(no favorites yet)",""));FAVS.forEach((f,i)=>el.add(new Option("★ "+f.n,String(i))));syncFav()}
+$("fav").onchange=()=>{const f=FAVS[+$("fav").value];if($("fav").value===""||!f)return;
+  LAST.lat=f.lat;LAST.lon=f.lon;$("lat").value=fmtC(f.lat,true);$("lon").value=fmtC(f.lon,false);calc()};
+$("favs").onclick=()=>{
+  const lat=readC("lat"),lon=readC("lon"),cur=FAVS.find(f=>Math.abs(f.lat-lat)<5e-4&&Math.abs(f.lon-lon)<5e-4);
+  if(cur){alert("This location is already saved as “"+cur.n+"”.");return}
+  let n=prompt("Name for this location (will save "+fmtC(lat,true)+", "+fmtC(lon,false)+"):","My location");
+  if(n===null)return;n=n.trim();if(!n)return;
+  const i=FAVS.findIndex(f=>f.n.toLowerCase()===n.toLowerCase());
+  if(i>=0){if(!confirm("“"+FAVS[i].n+"” already exists. Replace its coordinates?"))return;FAVS[i]={n:FAVS[i].n,lat,lon}}else FAVS.push({n,lat,lon});
+  if(!stSet())alert("Your browser does not allow saving data in this mode: the favorite will only last until you close the page.");
+  renderFav()};
+$("favd").onclick=()=>{const i=+$("fav").value;
+  if($("fav").value===""||!FAVS[i]){alert("First choose a favorite from the list.");return}
+  if(!confirm("Delete “"+FAVS[i].n+"”?"))return;
+  FAVS.splice(i,1);stSet();renderFav()};
+FAVS=stGet();renderFav();
+
+/* ---------- Mis listas ---------- */
+let LISTS=[],curL=0,tab="best",MD=null;
+function lsGet(){try{return JSON.parse(localStorage.getItem("cp_lists")||"[]").filter(l=>l&&l.n&&Array.isArray(l.ids)).map(l=>({n:String(l.n),ids:l.ids.map(String)}))}catch(e){return[]}}
+function lsSet(){try{localStorage.setItem("cp_lists",JSON.stringify(LISTS));localStorage.setItem("cp_curlist",String(curL));return true}catch(e){return false}}
+const inAny=o=>LISTS.some(l=>l.ids.includes(o.cat));
+function renderLSel(){const el=$("lSel");el.innerHTML="";
+  if(!LISTS.length){el.add(new Option("(no lists)",""));el.disabled=true;return}
+  el.disabled=false;LISTS.forEach((l,i)=>el.add(new Option(l.n+" ("+l.ids.length+")",String(i))));
+  curL=Math.max(0,Math.min(curL,LISTS.length-1));el.value=String(curL)}
+function setTab(t){tab=t;$("tbBest").classList.toggle("on",t==="best");$("tbMine").classList.toggle("on",t==="mine");if(S)renderList()}
+$("tbBest").onclick=()=>setTab("best");$("tbMine").onclick=()=>setTab("mine");
+$("lSel").onchange=()=>{curL=+$("lSel").value;lsSet();renderList()};
+$("lNew").onclick=()=>{
+  let n=prompt("Name of the new list:");if(n===null)return;n=n.trim().slice(0,40);if(!n)return;
+  let i=LISTS.findIndex(l=>l.n.toLowerCase()===n.toLowerCase());
+  if(i<0){LISTS.push({n,ids:[]});i=LISTS.length-1}
+  curL=i;if(!lsSet())alert("Your browser does not allow saving data in this mode: the lists will only last until you close the page.");
+  renderLSel();renderList()};
+$("lDel").onclick=()=>{const l=LISTS[curL];if(!l){return}
+  if(!confirm("Delete the list “"+l.n+"” and its "+l.ids.length+" objects? The objects remain in the catalog."))return;
+  LISTS.splice(curL,1);curL=Math.max(0,Math.min(curL,LISTS.length-1));lsSet();renderLSel();renderList()};
+/* diálogo «¿en qué lista lo guardo?» */
+function mRender(){const box=$("mlists");box.innerHTML="";
+  if(!MD.names.length){const p=document.createElement("p");p.className="s";p.style.margin="8px 0";p.textContent="You have no lists yet. Create the first one below.";box.append(p)}
+  MD.names.forEach(n=>{const r=document.createElement("label"),c=document.createElement("input");r.className="mrow";c.type="checkbox";c.checked=MD.chk.has(n);
+    c.onchange=()=>{c.checked?MD.chk.add(n):MD.chk.delete(n)};r.append(c,document.createTextNode(n));box.append(r)})}
+function openAssign(o){
+  MD={o,names:LISTS.map(l=>l.n),chk:new Set(LISTS.filter(l=>l.ids.includes(o.cat)).map(l=>l.n))};
+  $("ms").textContent=(o.nm?o.nm+" · ":"")+o.id;$("mnn").value="";mRender();$("modal").style.display="flex"}
+const closeM=()=>{$("modal").style.display="none";MD=null};
+$("mna").onclick=()=>{const n=$("mnn").value.trim().slice(0,40);if(!n||!MD)return;
+  const ex=MD.names.find(x=>x.toLowerCase()===n.toLowerCase());
+  if(ex)MD.chk.add(ex);else{MD.names.push(n);MD.chk.add(n)}
+  $("mnn").value="";mRender()};
+$("mnn").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("mna").click()}};
+$("mc").onclick=closeM;
+$("modal").onclick=e=>{if(e.target===$("modal"))closeM()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&MD)closeM()});
+$("mok").onclick=()=>{if(!MD)return;const o=MD.o;
+  MD.names.forEach(n=>{let l=LISTS.find(x=>x.n===n);if(!l){l={n,ids:[]};LISTS.push(l)}
+    const has=l.ids.includes(o.cat);
+    if(MD.chk.has(n)&&!has)l.ids.push(o.cat);else if(!MD.chk.has(n)&&has)l.ids=l.ids.filter(i=>i!==o.cat)});
+  if(!lsSet())alert("Your browser does not allow saving data in this mode: the lists will only last until you close the page.");
+  closeM();renderLSel();renderList()};
+LISTS=lsGet();try{curL=+localStorage.getItem("cp_curlist")||0}catch(e){}renderLSel();
+
+["lat","lon","date","f","t","alt","mag","ty","lim"].forEach(i=>$(i).onchange=calc);
+$("go").onclick=calc;
+function gshow(t,err){const m=$("gmsg");m.style.display="";m.textContent=t;m.style.color=err?"#e5484d":"var(--mut)"}
+function gpsError(e){
+  if(e.code===1)return window.isSecureContext===false
+    ?"Your browser does not allow GPS on a page opened as a local file. Options: host the page on https (for example GitHub Pages), or copy your coordinates from Google Maps and paste them into the Latitude field."
+    :"Location permission denied. Tap the lock / site settings icon in the address bar, allow “Location” and tap again. Also check that your phone's location is turned on.";
+  if(e.code===2)return "Could not determine your position. Turn on your phone's location (GPS) and try again, preferably outdoors.";
+  return "Timed out waiting for the GPS. Please try again.";
+}
+$("gps").onclick=()=>{
+  if(!navigator.geolocation){gshow("This browser does not support geolocation. Type or paste the coordinates.",1);return}
+  const b=$("gps");b.disabled=true;b.textContent="📍 Finding location…";gshow("Getting your location… this may take a few seconds.");
+  const end=()=>{b.disabled=false;b.textContent="📍 Use my GPS"};
+  const ok=p=>{end();LAST.lat=p.coords.latitude;LAST.lon=p.coords.longitude;
+    $("lat").value=fmtC(LAST.lat,true);$("lon").value=fmtC(LAST.lon,false);
+    gshow("Location found"+(p.coords.accuracy?" (accuracy ≈ "+Math.round(p.coords.accuracy)+" m)":"")+". You can save it as a favorite.");calc()};
+  navigator.geolocation.getCurrentPosition(ok,e=>{
+    if(e.code===1){end();gshow(gpsError(e),1);return}
+    gshow("Retrying with approximate location…");   // 2.º intento sin alta precisión (más rápido en interiores)
+    navigator.geolocation.getCurrentPosition(ok,e2=>{end();gshow(gpsError(e2),1)},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+};
+$("fexp").onclick=()=>{
+  if(!FAVS.length){gshow("There are no favorites to export yet.",1);return}
+  const blob=new Blob([JSON.stringify({app:"witns",version:1,favorites:FAVS},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="witns-favorites.json";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  gshow("Exported "+FAVS.length+" favorites to “witns-favorites.json” (check your Downloads folder).");
+};
+$("fimp").onclick=()=>$("ffile").click();
+/* lee texto en UTF-8 o UTF-16, con o sin BOM */
+function decodeBuf(buf){
+  const u=new Uint8Array(buf);
+  if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder("utf-16le").decode(u);
+  if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder("utf-16be").decode(u);
+  return new TextDecoder("utf-8").decode(u).replace(/^\uFEFF/,"").trim();
+}
+/* acepta {favorites:[...]}, {favoritos:[...]} o un array; campos n/name/nombre, lat/latitude, lon/lng/longitude */
+function importFavs(txt){
+  const j=JSON.parse(txt),arr=Array.isArray(j)?j:(j.favorites||j.favoritos||j.favourites||j.items);
+  if(!Array.isArray(arr))throw new Error("no list of favorites found in the file");
+  let add=0,skip=0;
+  arr.forEach(x=>{
+    x=x||{};
+    const nm=x.n||x.name||x.nombre,la=parseFloat(String(x.lat??x.latitude).replace(",",".")),lo=parseFloat(String(x.lon??x.lng??x.longitude).replace(",","."));
+    if(!nm||!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180){skip++;return}
+    if(FAVS.some(q=>Math.abs(q.lat-la)<5e-4&&Math.abs(q.lon-lo)<5e-4)){skip++;return}
+    const base=String(nm).slice(0,60);let n=base,k=2;
+    while(FAVS.some(q=>q.n.toLowerCase()===n.toLowerCase()))n=base+" ("+(k++)+")";
+    FAVS.push({n,lat:la,lon:lo});add++});
+  return{add,skip};
+}
+function finishImport(r){
+  if(r.add&&!stSet())gshow("Imported, but your browser does not allow saving them: they will last until you close the page.",1);
+  else gshow("Imported "+r.add+" favorite"+(r.add===1?"":"s")+(r.skip?" ("+r.skip+" already existed or were not valid)":"")+".");
+  renderFav();
+}
+$("ffile").onchange=async ev=>{
+  const inp=ev.target,f=inp.files&&inp.files[0];if(!f)return;
+  let txt="",why="";
+  try{txt=decodeBuf(await f.arrayBuffer())}catch(e){why="the file could not be read ("+((e&&e.name)||"error")+")"}
+  inp.value="";   /* solo DESPUÉS de leer: en Android, vaciarlo antes puede dejar el archivo ilegible */
+  if(!why&&!txt)why="the file is empty (0 bytes); make sure it is fully downloaded on your phone";
+  if(!why){try{finishImport(importFavs(txt));return}catch(e){why=String((e&&e.message)||e).slice(0,140)}}
+  gshow("Could not import “"+f.name+"” ("+f.size+" bytes): "+why+".",1);
+  const t=prompt("The file could not be imported automatically.\nOpen the .json file in any text viewer, copy ALL of its content and paste it here:");
+  if(t&&t.trim()){try{finishImport(importFavs(t.trim()))}catch(e){gshow("The pasted text is not a valid favorites list: "+String((e&&e.message)||e).slice(0,100),1)}}
+};
+load();
+</script>
+</body>
+</html>
